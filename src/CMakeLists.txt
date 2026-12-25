@@ -225,6 +225,9 @@ target_include_directories(feather PUBLIC
 )
 
 target_compile_definitions(feather PRIVATE FEATHER_VERSION="${PROJECT_VERSION}")
+# User-visible product name of this fork. The internal application name stays
+# "FeatherWallet" so settings and wallets are shared with upstream Feather.
+target_compile_definitions(feather PRIVATE FEATHER_EDITION="Feather Wallet - Trezor Safe 7 Edition")
 target_compile_definitions(feather PRIVATE FEATHER_TARGET_TRIPLET="${FEATHER_TARGET_TRIPLET}")
 target_compile_definitions(feather PRIVATE TOR_VERSION="${TOR_VERSION}")
 

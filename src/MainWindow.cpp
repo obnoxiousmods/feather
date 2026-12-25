@@ -1883,7 +1883,7 @@ void MainWindow::updateTitle() {
         title += " [view-only]";
     }
 
-    title += " - Feather";
+    title += " - " FEATHER_EDITION;
 
     this->setWindowTitle(title);
 }

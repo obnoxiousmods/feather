@@ -27,7 +27,7 @@
      </property>
      <widget class="QWidget" name="Feather">
       <attribute name="title">
-       <string>Feather</string>
+       <string>Feather Wallet - Trezor Safe 7 Edition</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <item>

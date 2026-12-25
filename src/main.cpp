@@ -92,7 +92,7 @@ if (AttachConsole(ATTACH_PARENT_PROCESS)) {
     QApplication::setApplicationVersion(FEATHER_VERSION);
 
     QCommandLineParser parser;
-    parser.setApplicationDescription("Feather - a free Monero desktop wallet");
+    parser.setApplicationDescription(FEATHER_EDITION " - a free Monero desktop wallet");
     QCommandLineOption helpOption = parser.addHelpOption();
     QCommandLineOption versionOption = parser.addVersionOption();
 

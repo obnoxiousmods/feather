@@ -35,7 +35,12 @@
 #include <mutex>
 #include <vector>
 
+// Hidden from moc: it pulls in the generated protobuf headers, whose macros
+// older moc versions (Qt 6.4 on Ubuntu 24.04) cannot parse, failing the whole
+// build. moc only needs the Q_OBJECT class below, which does not use it.
+#ifndef Q_MOC_RUN
 #include "device_trezor/trezor/transport_ble.hpp"
+#endif
 
 // A named namespace, not an anonymous one: moc cannot see a Q_OBJECT class
 // inside an anonymous namespace and silently generates nothing for it, leaving

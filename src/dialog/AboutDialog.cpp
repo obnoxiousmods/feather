@@ -28,7 +28,8 @@ AboutDialog::AboutDialog(QWidget *parent)
     auto ack_text = Utils::barrayToString(ack);
     ui->ackText->setText(ack_text);
 
-    ui->label_featherVersion->setText(FEATHER_VERSION);
+    ui->label_featherVersion->setText(QString("%1 %2").arg(FEATHER_EDITION, FEATHER_VERSION));
+    this->setWindowTitle(QString("About %1").arg(FEATHER_EDITION));
     ui->label_moneroVersion->setText(MONERO_VERSION);
     ui->label_qtVersion->setText(QT_VERSION_STR);
     ui->label_torVersion->setText(TOR_VERSION);

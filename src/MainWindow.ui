@@ -17,7 +17,7 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>Feather</string>
+   <string>Feather Wallet - Trezor Safe 7 Edition</string>
   </property>
   <property name="windowIcon">
    <iconset resource="assets.qrc">
@@ -631,7 +631,7 @@
   </action>
   <action name="actionAbout">
    <property name="text">
-    <string>About</string>
+    <string>About Feather Wallet - Trezor Safe 7 Edition</string>
    </property>
   </action>
   <action name="actionOfficialWebsite">
