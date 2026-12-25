@@ -68,6 +68,7 @@ private slots:
     void onInitialNetworkConfigured();
     void onDeviceButtonRequest(quint64 code);
     void onDeviceButtonPressed();
+    void onDeviceStatus(const QString &message);
     void onDeviceError(const QString &errorMessage, quint64 errorCode);
     void onWalletPassphraseNeeded(bool on_device);
     void onWalletPairingCodeNeeded();
@@ -113,6 +114,10 @@ private:
 
     bool m_openWalletTriedOnce = false;
     bool m_openingWallet = false;
+    // A question dialog is up; status updates must not cover it.
+    bool m_devicePromptOpen = false;
+    QString m_lastDeviceStatus;
+    void showProgress(const QString &message);
     bool m_initialNetworkConfigured = false;
 
     QThread *m_cleanupThread;

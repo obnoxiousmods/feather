@@ -61,6 +61,12 @@ public:
         emit m_mgr->deviceError(QString::fromStdString(message), error_code);
     }
 
+    void onDeviceStatus(const std::string &message) override
+    {
+        // Called from wallet/device threads; the signal is delivered queued.
+        emit m_mgr->deviceStatus(QString::fromStdString(message));
+    }
+
 private:
     WalletManager * m_mgr;
     PassphraseHelper m_phelper;

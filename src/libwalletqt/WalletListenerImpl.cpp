@@ -102,3 +102,8 @@ std::optional<std::string> WalletListenerImpl::onDevicePairingCodeRequest()
     qDebug() << __FUNCTION__;
     return m_phelper.onDevicePairingCodeRequest();
 }
+
+void WalletListenerImpl::onDeviceStatus(const std::string &message)
+{
+    emit m_wallet->deviceStatus(QString::fromStdString(message));
+}

@@ -40,6 +40,7 @@ WindowManager::WindowManager(QObject *parent)
     connect(m_walletManager, &WalletManager::deviceError,         this, &WindowManager::onDeviceError);
     connect(m_walletManager, &WalletManager::walletPassphraseNeeded, this, &WindowManager::onWalletPassphraseNeeded);
     connect(m_walletManager, &WalletManager::walletPairingCodeNeeded, this, &WindowManager::onWalletPairingCodeNeeded);
+    connect(m_walletManager, &WalletManager::deviceStatus, this, &WindowManager::onDeviceStatus, Qt::QueuedConnection);
 
     connect(qApp, SIGNAL(anotherInstanceStarted()), this, SLOT(raise()));
     connect(qApp, &QGuiApplication::lastWindowClosed, this, &WindowManager::quitAfterLastWindow);
@@ -271,6 +272,13 @@ void WindowManager::tryOpenWallet(const QString &path, const QString &password) 
     }
 
     m_openingWallet = true;
+    m_lastDeviceStatus.clear();
+    // Never leave the user looking at nothing: opening a hardware wallet can
+    // take a minute of scanning and pairing, and the device layer fills in the
+    // details as it goes via onDeviceStatus().
+    this->showProgress(QString("Opening wallet %1...\n\n"
+                               "If this wallet uses a Trezor, turn it on and unlock it.")
+                           .arg(QFileInfo(path).fileName()));
     m_walletManager->openWalletAsync(path, password, constants::networkType, constants::kdfRounds, Utils::ringDatabasePath());
 }
 
@@ -329,6 +337,9 @@ void WindowManager::onWalletOpened(Wallet *wallet) {
 
 void WindowManager::onWalletOpenPasswordRequired(bool invalidPassword, const QString &path) {
     QFileInfo fileInfo(path);
+    if (m_splashDialog) {
+        m_splashDialog->hide();
+    }
 
     PasswordDialog dialog{fileInfo.fileName(), invalidPassword};
     switch (dialog.exec()) {
@@ -628,7 +639,32 @@ void WindowManager::onDeviceButtonRequest(quint64 code) {
 }
 
 void WindowManager::onDeviceButtonPressed() {
-    m_splashDialog->hide();
+    // Hiding here used to leave nothing on screen while the device carried on
+    // working. Keep the window up with a useful message instead; it goes away
+    // when the wallet finishes opening or an error is shown.
+    if (m_openingWallet) {
+        this->showProgress("Confirmed on your Trezor. Working...\n\n"
+                           "Follow any further prompts on the device.");
+    } else {
+        m_splashDialog->hide();
+    }
+}
+
+void WindowManager::showProgress(const QString &message) {
+    if (!m_splashDialog) return;
+    m_splashDialog->setMessage(message);
+    m_splashDialog->setIcon(QPixmap(":/assets/images/key.png"));
+    if (!m_devicePromptOpen) {
+        m_splashDialog->show();
+        m_splashDialog->setEnabled(true);
+        m_splashDialog->raise();
+    }
+}
+
+void WindowManager::onDeviceStatus(const QString &message) {
+    m_lastDeviceStatus = message;
+    if (!m_openingWallet) return;
+    this->showProgress(message);
 }
 
 void WindowManager::onDeviceError(const QString &errorMessage, quint64 errorCode) {
@@ -637,17 +673,38 @@ void WindowManager::onDeviceError(const QString &errorMessage, quint64 errorCode
 }
 
 void WindowManager::onWalletPassphraseNeeded(bool on_device) {
+    // Same trap as the pairing code prompt below: the progress dialog is modal,
+    // so a question opened while it is up lands behind it and the wallet waits
+    // forever on an answer nobody can see.
+    const bool splashWasVisible = m_splashDialog && (m_splashDialog->isVisible() || m_openingWallet);
+    if (m_splashDialog) {
+        m_splashDialog->hide();
+    }
+    m_devicePromptOpen = true;
+    auto restoreSplash = [this, splashWasVisible](const QString &msg) {
+        m_devicePromptOpen = false;
+        if (splashWasVisible && m_splashDialog && m_openingWallet) {
+            m_splashDialog->setMessage(msg);
+            m_splashDialog->show();
+            m_splashDialog->setEnabled(true);
+        }
+    };
+
     auto button = QMessageBox::question(nullptr, "Wallet Passphrase Needed", "Enter passphrase on hardware wallet?\n\n"
                                                                              "It is recommended to enter passphrase on "
                                                                              "the hardware wallet for better security.",
                                         QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
     if (button == QMessageBox::Yes) {
+        restoreSplash("Enter your passphrase on the Trezor.\n\n"
+                      "If it asks to allow Feather to connect, confirm it there too.");
         m_walletManager->onPassphraseEntered("", true, false);
         return;
     }
 
     bool ok;
     QString passphrase = QInputDialog::getText(nullptr, "Wallet Passphrase Needed", "Enter passphrase:", QLineEdit::EchoMode::Password, "", &ok);
+    restoreSplash("Opening the wallet on your Trezor...\n\n"
+                  "If it asks to allow Feather to connect, confirm it on the device.");
     m_walletManager->onPassphraseEntered(passphrase, false, false);
 }
 
@@ -662,13 +719,15 @@ void WindowManager::onWalletPairingCodeNeeded() {
         m_splashDialog->hide();
     }
 
+    m_devicePromptOpen = true;
     const auto code = promptTrezorPairingCode();
+    m_devicePromptOpen = false;
 
     // Put it back up: entering the code is the middle of the connection, not the
     // end of it, and the handshake continues afterwards.
     if (m_splashDialog && m_openingWallet) {
-        m_splashDialog->setMessage("Finishing pairing with your Trezor...\n\n"
-                                   "Confirm on the device if it asks.");
+        m_splashDialog->setMessage("Feather pairing - step 2 of 2\n\n"
+                                   "Finishing pairing with your Trezor. Confirm on the device if it asks.");
         m_splashDialog->setIcon(QPixmap(":/assets/images/key.png"));
         m_splashDialog->show();
         m_splashDialog->setEnabled(true);

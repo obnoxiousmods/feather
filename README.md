@@ -32,16 +32,18 @@ In short:
 | | Status |
 |---|---|
 | USB on Windows | Works, tested against a device |
-| USB on Linux and macOS | Should work, but has not been built or tested there |
+| USB on Linux | Works, tested against a device |
+| USB on macOS | Should work, but has not been built or tested there |
 | Bluetooth on Windows | Works, tested against a device |
-| Bluetooth on Linux and macOS | Written, not yet built or tested against a device |
+| Bluetooth on Linux | Works, tested against a device |
+| Bluetooth on macOS | Written, not yet built or tested against a device |
 | Older Trezors (One, Model T, Safe 3, Safe 5) | Unaffected, work exactly as before |
 
 Nothing in the USB path is platform-specific — the protocol, the cryptography
 and the framing are ordinary portable C++, and the only place the operating
 system is consulted is where the pairing credential is stored. So USB is
 expected to work everywhere. It simply has not been built or tried anywhere but
-Windows, and that is a different claim.
+Windows and Linux, and that is a different claim.
 
 ### Why it needed changing
 
@@ -113,9 +115,9 @@ Deleting that file simply means pairing again. It contains no wallet keys.
 
 ### Known limitations
 
-* **Bluetooth is tested on Windows only.** The Linux (BlueZ) and macOS
-  (CoreBluetooth) backends are written but have not yet been run against a
-  device. USB works everywhere.
+* **Bluetooth is tested on Windows and Linux.** The macOS (CoreBluetooth)
+  backend is written but has not yet been run against a device. USB works
+  everywhere.
 * **Reconnecting over Bluetooth may need pairing mode again.** Feather finds
   devices by listening for them, and a Trezor that is asleep is not
   advertising. Re-entering pairing mode also makes the device generate a new

@@ -129,6 +129,7 @@ signals:
     void deviceButtonRequest(quint64 buttonCode);
     void deviceButtonPressed();
     void deviceError(const QString &message, quint64 errorCode);
+    void deviceStatus(const QString &message);
     void openAliasResolved(const QString &alias, const QString &address, bool dnssecValid);
 
 private:

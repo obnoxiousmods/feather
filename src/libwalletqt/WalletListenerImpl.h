@@ -33,6 +33,8 @@ public:
 
     void onDeviceError(const std::string &message, unsigned int error_code) override;
 
+    void onDeviceStatus(const std::string &message) override;
+
     void onPassphraseEntered(const QString &passphrase, bool enter_on_device, bool entry_abort) override;
 
     std::optional<std::string> onDevicePassphraseRequest(bool & on_device) override;

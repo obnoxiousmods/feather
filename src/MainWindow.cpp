@@ -512,6 +512,15 @@ void MainWindow::initWalletContext() {
 
     // Device
     connect(m_wallet, &Wallet::deviceButtonRequest, this, &MainWindow::onDeviceButtonRequest);
+    connect(m_wallet, &Wallet::deviceStatus, this, [this](const QString &message) {
+        // An open wallet talks to the Trezor in the background (reconnects,
+        // signing). Show progress in the status bar, and in the progress window
+        // if one is already up, so a wait is never silent.
+        this->setStatusText(message.section("\n\n", 0, 0), true, 20000);
+        if (m_splashDialog && m_splashDialog->isVisible()) {
+            m_splashDialog->setMessage(message);
+        }
+    }, Qt::QueuedConnection);
     connect(m_wallet, &Wallet::deviceButtonPressed, this, &MainWindow::onDeviceButtonPressed);
     connect(m_wallet, &Wallet::deviceError,         this, &MainWindow::onDeviceError);
     

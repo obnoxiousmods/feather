@@ -302,11 +302,20 @@ private:
             if (!interfaces.contains(kDeviceIface)) continue;
 
             const QVariantMap props = interfaces.value(kDeviceIface);
-            if (!advertisesTrezorService(props.value(QStringLiteral("UUIDs")))) continue;
+            const QString name = props.value(QStringLiteral("Name")).toString();
+
+            // A device that names itself a Trezor is a Trezor, whether or not
+            // BlueZ has seen its 128-bit service UUID yet. The UUID list is
+            // populated from whichever advertisement or scan response happened
+            // to carry it, so requiring it drops devices that are plainly
+            // identifiable and leaves the connection never attempted.
+            if (!advertisesTrezorService(props.value(QStringLiteral("UUIDs"))) &&
+                !name.contains(QStringLiteral("trezor"), Qt::CaseInsensitive)) {
+                continue;
+            }
 
             hw::trezor::ble::BleDeviceInfo info;
             info.address = props.value(QStringLiteral("Address")).toString().toStdString();
-            const QString name = props.value(QStringLiteral("Name")).toString();
             info.name = name.isEmpty() ? "Trezor" : name.toStdString();
             info.paired = props.value(QStringLiteral("Paired")).toBool();
             if (!info.address.empty()) found.push_back(std::move(info));
@@ -317,11 +326,15 @@ private:
     void startDiscovery(const QString &adapterPath) {
         QDBusInterface adapter(kBluezService, adapterPath, kAdapterIface, m_bus);
 
-        // Filtering on the service UUID keeps the scan cheap and stops unrelated
-        // peripherals from crowding the results. Transport "le" avoids classic
-        // Bluetooth inquiry entirely.
+        // Transport "le" avoids classic Bluetooth inquiry entirely.
+        //
+        // Deliberately no UUID filter. BlueZ applies one before anything reaches
+        // us, so filtering here on the service UUID would hide any Trezor whose
+        // advertisement does not carry it - and the payload is only 31 bytes, so
+        // omitting a 128-bit UUID is an ordinary thing for a peripheral to do.
+        // collectTrezors() decides what is a Trezor, by UUID or by name; the
+        // cost is a slightly busier object list to walk.
         QVariantMap filter;
-        filter.insert(QStringLiteral("UUIDs"), QStringList{QLatin1String(kServiceUuid)});
         filter.insert(QStringLiteral("Transport"), QStringLiteral("le"));
         adapter.call(QStringLiteral("SetDiscoveryFilter"), filter);
         adapter.call(QStringLiteral("StartDiscovery"));
