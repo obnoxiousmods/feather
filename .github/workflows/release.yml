@@ -37,7 +37,8 @@ jobs:
             libfuse2t64 file
       - name: Build
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          # Ubuntu 24.04 ships Qt 6.4; the QR scanner needs QPermission (Qt 6.5+).
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DWITH_SCANNER=OFF
           cmake --build build -j"$(nproc)"
       - name: Package AppImage
         env:

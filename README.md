@@ -1,7 +1,34 @@
-# Feather Wallet — Trezor Safe 7 fork
+# Feather Wallet - Trezor Safe 7 Edition
 
-> **This is a fork of [feather-wallet/feather](https://github.com/feather-wallet/feather) that adds Trezor Safe 7 support.**
-> See [Trezor Safe 7 support](#trezor-safe-7-support) below. Everything else is unchanged from upstream.
+[![Release](https://img.shields.io/github/v/release/obnoxiousmods/feather?label=release)](https://github.com/obnoxiousmods/feather/releases/latest)
+[![Trezor Safe 7](https://img.shields.io/badge/Trezor%20Safe%207-USB%20%2B%20Bluetooth-success)](#trezor-safe-7-support)
+[![Fork of](https://img.shields.io/badge/fork%20of-feather--wallet%2Ffeather-blue)](https://github.com/feather-wallet/feather)
+
+> ### ⚠️ This is an unofficial fork - not official Feather Wallet
+> **Feather Wallet - Trezor Safe 7 Edition** is a fork of
+> [feather-wallet/feather](https://github.com/feather-wallet/feather) that adds
+> **Trezor Safe 7 support over USB and Bluetooth**, which upstream Feather does
+> not have. It is not made, signed or supported by the Feather developers -
+> please report problems [here](https://github.com/obnoxiousmods/feather/issues),
+> not upstream.
+
+### What this fork adds
+
+| | Upstream Feather | This fork |
+|---|---|---|
+| Trezor Safe 7 over USB | ❌ detected but unusable | ✅ |
+| Trezor Safe 7 over Bluetooth | ❌ | ✅ (Windows, Linux) |
+| Trezor-Host Protocol v2 (encrypted channel, code-entry pairing) | ❌ | ✅ |
+| On-screen, step-by-step device guidance | - | ✅ |
+| Trezor One, Model T, Safe 3, Safe 5, Ledger | ✅ | ✅ unchanged |
+| Everything else (wallet, Tor, nodes, plugins) | ✅ | ✅ tracks upstream |
+
+The fork is regularly synced with upstream Feather (currently Monero
+v0.18.5.4 and upstream's fixes through December 2026), and uses its own version
+line (`1.3.3.7`), so it is never confused with an upstream release. Wallets and
+settings are shared with upstream Feather; you can switch back and forth.
+
+---
 
 Feather is a free Monero desktop wallet for Linux, Tails, macOS and Windows. It is written in C++ with the Qt framework.
 
@@ -151,7 +178,7 @@ Cross-compiled from Linux (tested on Arch in WSL2) using the standard
 make -C contrib/depends HOST=x86_64-w64-mingw32 -j"$(nproc)"
 
 cmake -B build \
-  -DCMAKE_TOOLCHAIN_FILE=contrib/depends/x86_64-w64-mingw32/toolchain.cmake \
+  -DCMAKE_TOOLCHAIN_FILE=contrib/depends/x86_64-w64-mingw32/share/toolchain.cmake \
   -DARCH=x86-64 -DSTACK_TRACE=OFF
 cmake --build build -j"$(nproc)"
 ```
@@ -177,6 +204,10 @@ Vectors are generated from the `trezorlib` reference implementation by
 regenerated if the protocol changes.
 
 ## Resources
+
+> **For this fork** (anything Trezor Safe 7 related, or problems with these builds), use
+> [GitHub issues on obnoxiousmods/feather](https://github.com/obnoxiousmods/feather/issues).
+> The links below are **upstream Feather's** - only use them for questions about Feather itself.
 
 * [Official Site](https://featherwallet.org)
 * [Documentation](https://docs.featherwallet.org)

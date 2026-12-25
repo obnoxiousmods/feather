@@ -51,6 +51,11 @@ endif
 $(package)_config_opts += -no-cups
 $(package)_config_opts += -no-egl
 $(package)_config_opts += -no-eglfs
+# Host Qt has no EGL, but on a build machine with Linux GPU headers installed
+# qtmultimedia still detects dma-buf/VA-API and fails to compile. Guix never
+# sees them; a normal distro does.
+$(package)_config_opts += -no-feature-linux_dmabuf
+$(package)_config_opts += -no-feature-vaapi
 $(package)_config_opts += -no-evdev
 $(package)_config_opts += -no-feature-androiddeployqt
 $(package)_config_opts += -no-feature-colordialog

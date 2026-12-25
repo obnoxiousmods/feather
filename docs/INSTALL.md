@@ -11,9 +11,14 @@ Download the file for your system from the
 | System | File | Notes |
 |---|---|---|
 | Windows 10/11 (64-bit) | `feather-safe7-<version>-windows-x64.exe` | Portable, no installer |
-| Linux (x86_64) | `feather-safe7-<version>-linux-x86_64.AppImage` | Built on Ubuntu 24.04; needs a 2024-or-newer distro (glibc 2.39+) |
-| macOS, Apple Silicon (M1+) | `feather-safe7-<version>-macos-arm64.zip` | Not notarized - see below |
-| macOS, Intel | `feather-safe7-<version>-macos-x86_64.zip` | Not notarized - see below |
+| Linux (x86_64) | `feather-safe7-<version>-linux-x86_64.AppImage` | Built on Ubuntu 24.04; needs a 2024-or-newer distro (glibc 2.39+). No webcam QR scanner* |
+| macOS, Apple Silicon (M1+) | `feather-safe7-<version>-macos-arm64.zip` | Not notarized - see below. No webcam QR scanner* |
+| macOS, Intel | `feather-safe7-<version>-macos-x86_64.zip` | Not notarized - see below. No webcam QR scanner* |
+
+\* The webcam QR-code scanner needs Qt 6.5+, which the Linux build platform
+doesn't ship, so it is left out of the Linux and macOS downloads. Everything
+else works, including all Trezor features. Build from source
+([BUILDING.md](BUILDING.md)) if you need the scanner.
 
 Each release lists SHA-256 checksums. Check the file you downloaded against
 them before running it:

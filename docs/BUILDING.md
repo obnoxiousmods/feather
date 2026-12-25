@@ -113,7 +113,7 @@ env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME="$
 ```bash
 env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME="$HOME" \
   cmake -S . -B build-win \
-    -DCMAKE_TOOLCHAIN_FILE=contrib/depends/x86_64-w64-mingw32/toolchain.cmake \
+    -DCMAKE_TOOLCHAIN_FILE=contrib/depends/x86_64-w64-mingw32/share/toolchain.cmake \
     -DCMAKE_BUILD_TYPE=Release -DARCH=x86-64 -DSTACK_TRACE=OFF
 env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME="$HOME" \
   cmake --build build-win -j"$(nproc)" --target feather

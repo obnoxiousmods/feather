@@ -1,7 +1,7 @@
 [submodule "monero"]
 	path = monero
 	url = https://github.com/obnoxiousmods/monero.git
-	branch = v0.18.5.1-safe7
+	branch = v0.18.5.4-safe7
 [submodule "src/third-party/polyseed"]
 	path = src/third-party/polyseed
 	url = https://github.com/tevador/polyseed.git

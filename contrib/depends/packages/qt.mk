@@ -89,6 +89,10 @@ $(package)_config_opts += -DQT_FEATURE_system_png=OFF
 $(package)_config_opts += -DQT_FEATURE_system_pcre2=OFF
 $(package)_config_opts += -DQT_FEATURE_system_harfbuzz=OFF
 $(package)_config_opts += -DQT_FEATURE_system_zlib=OFF
+# Qt 6.12 also probes for these; without this a build host that has them
+# installed (e.g. Arch) links the host copies into the target build.
+$(package)_config_opts += -DQT_FEATURE_system_doubleconversion=OFF
+$(package)_config_opts += -DQT_FEATURE_system_textmarkdownreader=OFF
 $(package)_config_opts += -DQT_FEATURE_colordialog=OFF
 $(package)_config_opts += -DQT_FEATURE_dial=OFF
 $(package)_config_opts += -DQT_FEATURE_fontcombobox=OFF
@@ -145,6 +149,18 @@ $(package)_config_opts_linux += -DQT_FEATURE_wayland-client-xdg-shell-v5=OFF
 $(package)_config_opts_linux += -DQT_FEATURE_wayland-client-xdg-shell-v6=OFF
 $(package)_config_opts_linux += -DBUILD_WITH_PCH=OFF
 
+# A Windows target must never resolve packages from the build host. Without
+# this, Qt 6.12 imports the host's /usr/lib/cmake/{double-conversion,md4c,...}
+# into the mingw build and fails at generate time. Ignoring /usr is not enough:
+# CMake also derives prefixes from PATH (/bin -> /), and on Arch /lib is a
+# symlink to /usr/lib. Disabling PATH-derived prefixes outright also hides
+# ninja and the assembler, so disable the specific host packages that leak.
+$(package)_config_opts_mingw32 += -DCMAKE_IGNORE_PREFIX_PATH=/usr
+$(package)_config_opts_mingw32 += -DCMAKE_DISABLE_FIND_PACKAGE_double-conversion=ON
+$(package)_config_opts_mingw32 += -DCMAKE_DISABLE_FIND_PACKAGE_md4c=ON
+$(package)_config_opts_mingw32 += -DCMAKE_DISABLE_FIND_PACKAGE_DBus1=ON
+$(package)_config_opts_mingw32 += -DCMAKE_DISABLE_FIND_PACKAGE_PulseAudio=ON
+$(package)_config_opts_mingw32 += -DCMAKE_FIND_PACKAGE_NO_SYSTEM_PACKAGE_REGISTRY=ON
 $(package)_config_opts_mingw32 += -DQT_QMAKE_TARGET_MKSPEC=win32-g++
 $(package)_config_opts_mingw32 += -DINPUT_opengl=no
 $(package)_config_opts_mingw32 += -DQT_FEATURE_dbus=OFF
