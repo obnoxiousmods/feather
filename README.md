@@ -12,15 +12,13 @@ Feather is a free Monero desktop wallet for Linux, Tails, macOS and Windows. It 
 
 ## Download
 
-You can download Feather from **[featherwallet.org](https://featherwallet.org/download/)** or **[GitHub](https://github.com/feather-wallet/feather/releases)**.
+**Latest release: [v1.3.3.7](https://github.com/obnoxiousmods/feather/releases/latest)** - Windows, Linux (AppImage) and macOS (Apple Silicon and Intel).
 
-If you need help installing Feather, check the [installation documentation](https://docs.featherwallet.org/).
+* **[Install & setup guide](docs/INSTALL.md)** - per-OS install steps, connecting a Trezor Safe 7 over USB or Bluetooth, troubleshooting.
+* **[Build guide](docs/BUILDING.md)** - building from source on Linux, Windows (cross-compiled) and macOS, and how releases are made.
 
-We recommend that you verify downloads with GPG. Releases are signed with our [release signing key](https://docs.featherwallet.org/guides/release-signing-key). The fingerprint is:
-
-```
-8185 E158 A333 30C7 FD61 BC0D 1F76 E155 CEFB A71C
-```
+This fork is **not** signed with upstream Feather's release key. For upstream Feather itself, see
+[featherwallet.org](https://featherwallet.org/download/).
 
 ## Trezor Safe 7 support
 
@@ -142,6 +140,8 @@ It scans, connects, pairs and performs a protocol round trip, printing each
 stage as it reaches it.
 
 ### Building for Windows
+
+Full instructions for every platform are in [docs/BUILDING.md](docs/BUILDING.md).
 
 Cross-compiled from Linux (tested on Arch in WSL2) using the standard
 `contrib/depends` route:

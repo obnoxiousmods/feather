@@ -1,0 +1,131 @@
+name: release
+
+# Builds downloadable binaries for a tagged release and attaches them to the
+# GitHub release for that tag. The Windows build is produced with
+# contrib/depends (see docs/BUILDING.md) and uploaded separately.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and attach binaries to (e.g. v1.3.3.7)'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  linux-appimage:
+    name: Linux x86_64 (AppImage)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git cmake build-essential ccache libssl-dev libunbound-dev libboost-all-dev \
+            libqrencode-dev qt6-base-dev qt6-base-dev-tools qt6-svg-dev qt6-websockets-dev qt6-multimedia-dev \
+            qt6-wayland-dev qt6-tools-dev libzip-dev libsodium-dev libgcrypt20-dev libx11-xcb-dev \
+            protobuf-compiler libprotobuf-dev libhidapi-dev libzxing-dev libusb-dev libusb-1.0-0-dev \
+            libfuse2t64 file
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build -j"$(nproc)"
+      - name: Package AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          QMAKE: /usr/lib/qt6/bin/qmake
+          EXTRA_QT_MODULES: 'svg;waylandcompositor'
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy*.AppImage
+          mkdir -p AppDir/usr/bin
+          cp build/bin/feather AppDir/usr/bin/feather
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+            --desktop-file src/assets/feather.desktop \
+            --icon-file src/assets/images/appicons/256x256.png \
+            --icon-filename feather \
+            --plugin qt --output appimage
+          rm -f linuxdeploy*.AppImage
+          mv Feather*.AppImage "feather-safe7-${TAG}-linux-x86_64.AppImage"
+          sha256sum feather-safe7-*.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: feather-safe7-*.AppImage
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-14
+          - arch: x86_64
+            runner: macos-13
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - name: Install dependencies
+        run: |
+          brew update
+          brew install cmake pkgconf qt boost openssl@3 unbound libsodium hidapi protobuf \
+            zxing-cpp qrencode libzip libusb libgcrypt zeromq || true
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWITH_SCANNER=OFF \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix qt);$(brew --prefix openssl@3)" \
+            -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
+          cmake --build build -j"$(sysctl -n hw.ncpu)"
+      - name: Package
+        run: |
+          APP=$(find build -maxdepth 3 -name '*.app' -type d | head -1)
+          if [ -z "$APP" ]; then
+            # Not built as a bundle: wrap the binary in a minimal .app
+            mkdir -p Feather.app/Contents/MacOS Feather.app/Contents/Resources
+            cp build/bin/feather Feather.app/Contents/MacOS/feather
+            sed -e 's/@MACOSX_BUNDLE_EXECUTABLE_NAME@/feather/g' contrib/macdeploy/Info.plist.in \
+              > Feather.app/Contents/Info.plist || true
+            APP=Feather.app
+          fi
+          # Bluetooth needs a usage string or macOS kills the app on first use.
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'Feather uses Bluetooth to connect to your Trezor Safe 7.'" "$APP/Contents/Info.plist" || true
+          "$(brew --prefix qt)/bin/macdeployqt" "$APP" -always-overwrite
+          codesign --force --deep --sign - "$APP"
+          ditto -c -k --keepParent "$APP" "feather-safe7-${TAG}-macos-${{ matrix.arch }}.zip"
+          shasum -a 256 feather-safe7-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: feather-safe7-*.zip
+
+  publish:
+    name: Attach binaries to release
+    needs: [linux-appimage, macos]
+    if: always() && (needs.linux-appimage.result == 'success' || needs.macos.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS-ci.txt && cat SHA256SUMS-ci.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          files: dist/*
+          fail_on_unmatched_files: false

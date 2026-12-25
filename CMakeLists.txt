@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 
 project(feather
-  VERSION "2.9.1"
+  VERSION "1.3.3.7"
   DESCRIPTION "A free Monero desktop wallet"
   LANGUAGES CXX C ASM
 )
@@ -22,6 +22,13 @@ option(STATIC "Link libraries statically, requires static Qt" OFF)
 option(SELF_CONTAINED "Disable when building Feather for packages" OFF)
 option(TOR_DIR "Directory containing Tor binaries to embed inside Feather" OFF)
 option(CHECK_UPDATES "Enable checking for application updates" OFF)
+# This is a fork with Trezor Safe 7 support. The built-in updater checks the
+# upstream Feather feed, and since this fork has its own version line it would
+# offer to "update" to an official build without Safe 7 support. Never allow it.
+if(CHECK_UPDATES)
+    message(WARNING "CHECK_UPDATES is not supported in the Safe 7 fork; disabling it")
+    set(CHECK_UPDATES OFF CACHE BOOL "Enable checking for application updates" FORCE)
+endif()
 option(PLATFORM_INSTALLER "Built-in updater fetches installer (windows-only)" OFF)
 option(USE_DEVICE_TREZOR "Trezor support compilation" ON)
 option(WITH_SCANNER "Enable webcam QR scanner" ON)
